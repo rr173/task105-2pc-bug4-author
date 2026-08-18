@@ -589,6 +589,9 @@ func (s *Store) listNonFinalTxnsDirect(ctx context.Context) ([]TxnRow, error) {
 // increments aborted_count (idempotent via the participant final column).
 // Re-running on an already-final participant is a no-op.
 func (s *Store) FinalizeParticipant(ctx context.Context, txnID, resource, final string, now int64) error {
+	if err := validateParticipantFinal(final); err != nil {
+		return err
+	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
